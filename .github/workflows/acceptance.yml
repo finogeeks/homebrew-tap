@@ -35,6 +35,7 @@ jobs:
           brew test finogeeks/tap/finshield
           finsafe --version
           finsafe --help
+          finsafe probe
       - name: Inspect macOS executable signature
         if: runner.os == 'macOS'
         run: |

@@ -4,6 +4,8 @@ class Finshield < Formula
   version "0.11.90"
   license :cannot_represent
 
+  depends_on "zstd" => :build
+
   # The v0.12.2 release bundle reuses CLI 0.11.90 on Unix.
   on_macos do
     on_arm do
@@ -19,11 +21,11 @@ class Finshield < Formula
   on_linux do
     depends_on arch: :x86_64
     depends_on "bubblewrap"
-    url "https://github.com/finogeeks/finsafe/releases/download/v0.12.2/finshield-0.12.2-linux-x64.tar.zst"
-    sha256 "58975d01b482d5395c5466aaf6d23c33bc358bd878fd33ab1546fbbe5f90959b"
+    on_intel do
+      url "https://github.com/finogeeks/finsafe/releases/download/v0.12.2/finshield-0.12.2-linux-x64.tar.zst"
+      sha256 "58975d01b482d5395c5466aaf6d23c33bc358bd878fd33ab1546fbbe5f90959b"
+    end
   end
-
-  depends_on "zstd" => :build
 
   def install
     libexec.install Dir["*"]
