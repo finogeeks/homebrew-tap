@@ -1,0 +1,65 @@
+name: Homebrew package acceptance
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2
+        with:
+          stable: true
+      - name: Check formula
+        run: |
+          brew style Formula/finshield.rb
+          brew audit --strict finogeeks/tap/finshield
+      - name: Check macOS has no package dependencies
+        if: runner.os == 'macOS'
+        run: test -z "$(brew deps --include-build finogeeks/tap/finshield)"
+      - name: Install and test
+        run: |
+          brew install finogeeks/tap/finshield
+          brew test finogeeks/tap/finshield
+          finsafe --version
+          finsafe --help
+          finsafe probe
+      - name: Inspect macOS executable signature
+        if: runner.os == 'macOS'
+        run: |
+          binary="$(brew --prefix finshield)/libexec/finsafe"
+          file "$binary"
+          if signature="$(codesign --display --verbose=2 "$binary" 2>&1)"; then
+            printf '%s\n' "$signature"
+            codesign --verify --strict --verbose=2 "$binary"
+          else
+            printf '%s\n' "$signature"
+            # The published v0.12.2 Intel payload is unsigned. ARM must be signed.
+            test "$(uname -m)" = "x86_64"
+            printf '%s\n' "$signature" | grep -F 'code object is not signed at all'
+            echo '::notice::Official Intel CLI is unsigned; release SHA-256 and native execution are checked separately.'
+          fi
+      - name: Reinstall and test
+        run: |
+          brew reinstall finogeeks/tap/finshield
+          brew test finogeeks/tap/finshield
+      - name: Uninstall
+        run: |
+          brew uninstall finogeeks/tap/finshield
+          test ! -e "$(brew --prefix)/bin/finsafe"
+          test ! -d "$(brew --cellar finshield)/0.11.90"
