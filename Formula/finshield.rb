@@ -4,17 +4,16 @@ class Finshield < Formula
   version "0.11.90"
   license :cannot_represent
 
-  depends_on "zstd" => :build
-
   # The v0.12.2 release bundle reuses CLI 0.11.90 on Unix.
+  # The tap recompresses the identical tar payload as gzip for dependency-free extraction.
   on_macos do
     on_arm do
-      url "https://github.com/finogeeks/finsafe/releases/download/v0.12.2/finshield-0.12.2-macos-arm64.tar.zst"
-      sha256 "f346fba53d3d2200c3928362a89cfa1c369b73a1e150f7fd8b9355215ae974e9"
+      url "https://github.com/finogeeks/homebrew-tap/releases/download/cli-0.11.90/finshield-0.11.90-macos-arm64.tar.gz"
+      sha256 "3b88c15c23203955b26341947b0fbf33cf598d9003a1b6d93f9f79f685c551fc"
     end
     on_intel do
-      url "https://github.com/finogeeks/finsafe/releases/download/v0.12.2/finsafe-v0.12.2-x86_64-apple-darwin.tar.zst"
-      sha256 "7bf4ac94fe21b1505c261669be52b64773c90daf9ffdfc0022c51eb5d5964e35"
+      url "https://github.com/finogeeks/homebrew-tap/releases/download/cli-0.11.90/finshield-0.11.90-macos-x64.tar.gz"
+      sha256 "9b537098a49b9990dc1cbf38638ec4cb0532be195b5ea4257ab876c22790a8ab"
     end
   end
 
@@ -22,8 +21,8 @@ class Finshield < Formula
     depends_on arch: :x86_64
     depends_on "bubblewrap"
     on_intel do
-      url "https://github.com/finogeeks/finsafe/releases/download/v0.12.2/finshield-0.12.2-linux-x64.tar.zst"
-      sha256 "58975d01b482d5395c5466aaf6d23c33bc358bd878fd33ab1546fbbe5f90959b"
+      url "https://github.com/finogeeks/homebrew-tap/releases/download/cli-0.11.90/finshield-0.11.90-linux-x64.tar.gz"
+      sha256 "d78e49d130a9edd3c156815abe4669e7281dea22af7d65897c24f60c0fa22e6d"
     end
   end
 

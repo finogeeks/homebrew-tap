@@ -29,6 +29,9 @@ jobs:
         run: |
           brew style Formula/finshield.rb
           brew audit --strict finogeeks/tap/finshield
+      - name: Check macOS has no package dependencies
+        if: runner.os == 'macOS'
+        run: test -z "$(brew deps --include-build finogeeks/tap/finshield)"
       - name: Install and test
         run: |
           brew install finogeeks/tap/finshield
