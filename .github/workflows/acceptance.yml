@@ -39,9 +39,18 @@ jobs:
       - name: Inspect macOS executable signature
         if: runner.os == 'macOS'
         run: |
-          file "$(brew --prefix finshield)/libexec/finsafe"
-          codesign --verify --strict --verbose=2 "$(brew --prefix finshield)/libexec/finsafe"
-          codesign --display --verbose=2 "$(brew --prefix finshield)/libexec/finsafe"
+          binary="$(brew --prefix finshield)/libexec/finsafe"
+          file "$binary"
+          if signature="$(codesign --display --verbose=2 "$binary" 2>&1)"; then
+            printf '%s\n' "$signature"
+            codesign --verify --strict --verbose=2 "$binary"
+          else
+            printf '%s\n' "$signature"
+            # The published v0.12.2 Intel payload is unsigned. ARM must be signed.
+            test "$(uname -m)" = "x86_64"
+            printf '%s\n' "$signature" | grep -F 'code object is not signed at all'
+            echo '::notice::Official Intel CLI is unsigned; release SHA-256 and native execution are checked separately.'
+          fi
       - name: Reinstall and test
         run: |
           brew reinstall finogeeks/tap/finshield
